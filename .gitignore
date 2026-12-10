@@ -1,0 +1,23 @@
+# Downloaded media and separated stems
+downloads/
+*.mp3
+*.mp4
+*.wav
+*.flac
+*.m4a
+*.webm
+*.asd
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# macOS / OS files
+.DS_Store
+.AppleDouble
+.LSOverride
