@@ -36,5 +36,10 @@ stems = [
 [project.scripts]
 stemrip = "stemrip.cli:main"
 
+[project.urls]
+Homepage = "https://github.com/ernestpascual/stemrip"
+Repository = "https://github.com/ernestpascual/stemrip"
+Issues = "https://github.com/ernestpascual/stemrip/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]

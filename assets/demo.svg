@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 294" width="900" height="294" role="img" aria-label="Animated terminal demo showing stemrip downloading 320 kbps MP3 and splitting 4 lossless WAV stems">
+  <defs>
+    <linearGradient id="termBarCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="termBarPurple" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+
+    <!-- Native SVG clipPath (100% compatible across Chrome, Safari, Firefox & GitHub) -->
+    <clipPath id="cmdClip">
+      <rect x="16" y="-18" width="0" height="28">
+        <animate
+          attributeName="width"
+          dur="10s"
+          repeatCount="indefinite"
+          values="0; 490; 490; 0"
+          keyTimes="0; 0.20; 0.94; 1"
+          calcMode="linear"
+        />
+      </rect>
+    </clipPath>
+
+    <style><![CDATA[
+      .mono {
+        font-family: 'SF Mono', ui-monospace, 'Cascadia Code', Menlo, Monaco, Consolas, monospace;
+      }
+
+      @keyframes cursorBlink {
+        0%, 49% { opacity: 1; }
+        50%,100% { opacity: 0; }
+      }
+      @keyframes cursorTrack {
+        0%       { transform: translateX(18px);  opacity: 1; }
+        20%      { transform: translateX(504px); opacity: 1; }
+        94%      { transform: translateX(504px); opacity: 1; }
+        97%,100% { transform: translateX(18px);  opacity: 0; }
+      }
+
+      @keyframes showDl {
+        0%, 20%  { opacity: 0; }
+        23%, 94% { opacity: 1; }
+        97%,100% { opacity: 0; }
+      }
+      @keyframes fillDl {
+        0%, 23%  { transform: scaleX(0); }
+        38%, 94% { transform: scaleX(1); }
+        97%,100% { transform: scaleX(0); }
+      }
+
+      @keyframes showStem {
+        0%, 40%  { opacity: 0; }
+        43%, 94% { opacity: 1; }
+        97%,100% { opacity: 0; }
+      }
+      @keyframes fillStem {
+        0%, 43%  { transform: scaleX(0); }
+        62%, 94% { transform: scaleX(1); }
+        97%,100% { transform: scaleX(0); }
+      }
+
+      @keyframes showOut1 {
+        0%, 64%  { opacity: 0; transform: translateY(4px); }
+        68%, 94% { opacity: 1; transform: translateY(0px); }
+        97%,100% { opacity: 0; transform: translateY(0px); }
+      }
+      @keyframes showOut2 {
+        0%, 69%  { opacity: 0; transform: translateY(4px); }
+        73%, 94% { opacity: 1; transform: translateY(0px); }
+        97%,100% { opacity: 0; transform: translateY(0px); }
+      }
+      @keyframes showOut3 {
+        0%, 74%  { opacity: 0; transform: translateY(4px); }
+        78%, 94% { opacity: 1; transform: translateY(0px); }
+        97%,100% { opacity: 0; transform: translateY(0px); }
+      }
+
+      .cursor-move { animation: cursorTrack 10s linear      infinite; }
+      .cursor      { animation: cursorBlink 0.75s steps(1)  infinite; }
+      .step-dl     { animation: showDl      10s ease-out    infinite; }
+      .bar-dl      { transform-origin: 0px 0px; animation: fillDl   10s ease-in-out infinite; }
+      .step-st     { animation: showStem    10s ease-out    infinite; }
+      .bar-st      { transform-origin: 0px 0px; animation: fillStem 10s ease-in-out infinite; }
+      .out-1       { animation: showOut1    10s ease-out    infinite; }
+      .out-2       { animation: showOut2    10s ease-out    infinite; }
+      .out-3       { animation: showOut3    10s ease-out    infinite; }
+    ]]></style>
+  </defs>
+
+  <!-- Terminal Window Frame -->
+  <rect x="8" y="8" width="884" height="278" rx="14" fill="#0d1117" stroke="#30363d" stroke-width="1.2"/>
+
+  <!-- Top Chrome Bar -->
+  <path d="M 22 8 H 878 A 14 14 0 0 1 892 22 V 42 H 8 V 22 A 14 14 0 0 1 22 8 Z" fill="#161b22"/>
+  <line x1="8" y1="42" x2="892" y2="42" stroke="#21262d" stroke-width="1"/>
+  <circle cx="30" cy="25" r="5.5" fill="#ff5f56"/>
+  <circle cx="48" cy="25" r="5.5" fill="#ffbd2e"/>
+  <circle cx="66" cy="25" r="5.5" fill="#27c93f"/>
+  <text x="450" y="29" text-anchor="middle" class="mono" font-size="11.5" fill="#8b949e">zsh — ~/Music/Crates</text>
+
+  <!-- Command Prompt (types live from 0s with tracking cursor) -->
+  <g transform="translate(28, 74)">
+    <text x="0" y="0" class="mono" font-size="13.5" font-weight="700" fill="#22d3ee">❯</text>
+    <g clip-path="url(#cmdClip)">
+      <text x="18" y="0" class="mono" font-size="13.5" fill="#e6edf3"><tspan fill="#a78bfa" font-weight="700">stemrip</tspan><tspan fill="#f472b6"> --stems</tspan><tspan fill="#7ee787"> "https://www.youtube.com/watch?v=VIDEO_ID"</tspan></text>
+    </g>
+    <g class="cursor-move">
+      <rect class="cursor" x="0" y="-12" width="8" height="15" rx="1.5" fill="#22d3ee"/>
+    </g>
+  </g>
+
+  <!-- Step 1: 320 kbps MP3 Download -->
+  <g transform="translate(28, 108)">
+    <g class="step-dl">
+      <text x="0" y="0" class="mono" font-size="12.5" fill="#94a3b8">🎵 Extracting bestaudio → <tspan fill="#e2e8f0">320 kbps MP3</tspan> + metadata &amp; cover art</text>
+      <rect x="0" y="10" width="380" height="8" rx="4" fill="#1e293b"/>
+      <g transform="translate(0, 10)">
+        <rect class="bar-dl" width="380" height="8" rx="4" fill="url(#termBarCyan)"/>
+      </g>
+      <text x="394" y="18" class="mono" font-size="11.5" fill="#38bdf8">100%  ·  320 kbps  ·  48 kHz</text>
+    </g>
+  </g>
+
+  <!-- Step 2: Demucs Stem Separation -->
+  <g transform="translate(28, 158)">
+    <g class="step-st">
+      <text x="0" y="0" class="mono" font-size="12.5" fill="#94a3b8">🎛️ Separating 4 stems (<tspan fill="#e2e8f0">htdemucs</tspan>) on <tspan fill="#c4b5fd">Apple Silicon MPS</tspan></text>
+      <rect x="0" y="10" width="380" height="8" rx="4" fill="#1e293b"/>
+      <g transform="translate(0, 10)">
+        <rect class="bar-st" width="380" height="8" rx="4" fill="url(#termBarPurple)"/>
+      </g>
+      <text x="394" y="18" class="mono" font-size="11.5" fill="#f472b6">100%  ·  lossless WAV</text>
+    </g>
+  </g>
+
+  <!-- Step 3: Output Tree -->
+  <g transform="translate(28, 212)">
+    <g class="out-1">
+      <text x="0" y="0" class="mono" font-size="12.5" fill="#34d399" font-weight="700">✨ Ready in ./downloads/Artist - Track Title/</text>
+    </g>
+  </g>
+
+  <g transform="translate(28, 236)">
+    <g class="out-2">
+      <text x="0" y="0" class="mono" font-size="12.5" fill="#8b949e">├── <tspan fill="#e6edf3">Artist - Track Title.mp3</tspan>  <tspan fill="#6e7681">(320 kbps · club-ready)</tspan></text>
+    </g>
+  </g>
+
+  <g transform="translate(28, 260)">
+    <g class="out-3">
+      <text x="0" y="0" class="mono" font-size="12.5" fill="#8b949e">└── <tspan fill="#e6edf3">stems/</tspan>  <tspan fill="#22d3ee">vocals.wav</tspan>  ·  <tspan fill="#f472b6">drums.wav</tspan>  ·  <tspan fill="#a78bfa">bass.wav</tspan>  ·  <tspan fill="#34d399">melody.wav</tspan></text>
+    </g>
+  </g>
+</svg>
