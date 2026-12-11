@@ -9,7 +9,7 @@
 [![Powered by yt-dlp + Demucs](https://img.shields.io/badge/Powered%20by-yt--dlp%20%2B%20Demucs-ff4b4b.svg)](https://github.com/facebookresearch/demucs)
 [![Agent Skills Ready](https://img.shields.io/badge/Agent%20Skills-Claude%20%7C%20Codex%20%7C%20ChatGPT%20%7C%20Cursor-7c3aed.svg)](#ai-agent-skills)
 
-[Features](#features) · [Installation](#installation) · [Quick Start](#quick-start) · [AI Agent Skills](#ai-agent-skills) · [Options](#cli-options-reference) · [Development](#development--publishing)
+[Features](#features) · [Installation](#installation) · [Quick Start](#quick-start) · [AI Agent Skills](#ai-agent-skills) · [Options](#cli-options-reference) · [Contributing](#contributing)
 
 <br />
 
@@ -266,6 +266,18 @@ uv pip install --python .venv/bin/python -e ".[stems]"
 uv build
 uv publish
 ```
+
+---
+
+## Contributing
+
+Contributions are welcome — whether it's bug fixes, new DJ/producer features (BPM/key tagging, new models/formats), docs improvements, or new cross-platform AI Agent Skills in [`skills/`](skills/).
+
+1. Fork the repo and create a feature branch (`git checkout -b feat/my-feature`).
+2. Set up the local dev environment (`uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[stems]"`).
+3. Test your changes and open a Pull Request.
+
+See **[CONTRIBUTING.md](CONTRIBUTING.md)** for full setup, testing, and PR guidelines, or browse open [Issues](https://github.com/ernestpascual/stemrip/issues) to get started.
 
 ---
 
