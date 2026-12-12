@@ -4,16 +4,16 @@
 
 <br />
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
-[![Powered by yt-dlp + Demucs](https://img.shields.io/badge/Powered%20by-yt--dlp%20%2B%20Demucs-ff4b4b.svg)](https://github.com/facebookresearch/demucs)
-[![Agent Skills Ready](https://img.shields.io/badge/Agent%20Skills-Claude%20%7C%20Codex%20%7C%20ChatGPT%20%7C%20Cursor-7c3aed.svg)](#ai-agent-skills)
+[![License: MIT](https://img.shields.io/badge/License-MIT-14b8a6.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-18181b.svg)](https://www.python.org/)
+[![Powered by yt-dlp + Demucs](https://img.shields.io/badge/Powered%20by-yt--dlp%20%2B%20Demucs-18181b.svg)](https://github.com/facebookresearch/demucs)
+[![Agent Skills Ready](https://img.shields.io/badge/Agent%20Skills-Claude%20%7C%20Codex%20%7C%20ChatGPT%20%7C%20Cursor-0d9488.svg)](#ai-agent-skills)
 
 [Features](#features) · [Installation](#installation) · [Quick Start](#quick-start) · [Studio Web UI](#studio-web-ui) · [AI Agent Skills](#ai-agent-skills) · [Options](#cli-options-reference) · [Contributing](#contributing)
 
 <br />
 
-<img src="assets/demo.svg" alt="stemrip animated terminal demo" width="100%" />
+<img src="assets/demo.svg" alt="stemrip local black and teal Web UI animated preview" width="100%" />
 
 </div>
 
