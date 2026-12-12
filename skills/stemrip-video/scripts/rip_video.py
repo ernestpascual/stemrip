@@ -157,7 +157,7 @@ def main() -> None:
     if not output_dir.is_absolute():
         output_dir = Path.cwd() / output_dir
 
-    playlist_mode = "yes" if args.yes_playlist else ("no" if args.no_playlist else None)
+    playlist_mode = "yes" if args.yes_playlist else "no"
     yt_dlp_bin = find_yt_dlp_bin()
     stemrip_bin = find_stemrip_bin()
 

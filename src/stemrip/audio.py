@@ -12,7 +12,7 @@ from .utils import check_download_dependencies
 def download_mp3(
     url: str,
     output_dir: Path,
-    playlist_mode: str | None = None,
+    playlist_mode: str = "no",
 ) -> list[Path] | None:
     """
     Download audio from the specified URL and convert it to 320 kbps MP3.

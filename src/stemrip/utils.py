@@ -1,26 +1,73 @@
-"""Shared dependency lookup utilities."""
+"""Shared dependency lookup and URL sanitization utilities."""
 
 import os
 import shutil
 import sys
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+_YOUTUBE_HOSTS = {
+    "youtube.com",
+    "www.youtube.com",
+    "m.youtube.com",
+    "music.youtube.com",
+    "youtu.be",
+    "www.youtu.be",
+}
+_PLAYLIST_QUERY_KEYS = {"list", "index", "start_radio"}
+
+
+def sanitize_youtube_url(url: str) -> str:
+    """
+    Remove playlist/radio query parameters (`list`, `index`, `start_radio`) from
+    YouTube single-video URLs while preserving pure `/playlist?list=...` links.
+    """
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return url
+
+    host = (parts.hostname or "").lower()
+    if host not in _YOUTUBE_HOSTS or not parts.query:
+        return url
+
+    params = parse_qsl(parts.query, keep_blank_values=True)
+    param_keys = {k.lower() for k, _ in params}
+    if not (param_keys & _PLAYLIST_QUERY_KEYS):
+        return url
+
+    # Only strip playlist params when the URL actually targets a specific video
+    is_video_url = (
+        "v" in param_keys
+        or host.endswith("youtu.be")
+        or parts.path.startswith(("/shorts/", "/live/", "/embed/"))
+    )
+    if not is_video_url:
+        return url
+
+    cleaned_params = [(k, v) for k, v in params if k.lower() not in _PLAYLIST_QUERY_KEYS]
+    new_query = urlencode(cleaned_params, doseq=True)
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, new_query, parts.fragment))
+
+
+def stems_venv_dir() -> Path:
+    """Persistent user-level virtual environment for Demucs (survives brew upgrades)."""
+    xdg_data = os.environ.get("XDG_DATA_HOME")
+    base = Path(xdg_data).expanduser() if xdg_data else (Path.home() / ".local" / "share")
+    return base / "stemrip" / "stems-venv"
 
 
 def _find_in_env_or_path(binary: str) -> str | None:
-    """Locate an executable in the active Python env, project .venv, or PATH."""
-    env_bin = Path(sys.executable).resolve().parent / binary
-    if env_bin.is_file() and os.access(env_bin, os.X_OK):
-        return str(env_bin)
-
-    cwd_venv_bin = Path.cwd() / ".venv" / "bin" / binary
-    if cwd_venv_bin.is_file() and os.access(cwd_venv_bin, os.X_OK):
-        return str(cwd_venv_bin)
-
-    # Check repo root .venv when running from source checkout
-    repo_root = Path(__file__).resolve().parents[2]
-    repo_venv_bin = repo_root / ".venv" / "bin" / binary
-    if repo_venv_bin.is_file() and os.access(repo_venv_bin, os.X_OK):
-        return str(repo_venv_bin)
+    """Locate an executable in active Python env, stems venv, project .venv, or PATH."""
+    candidates = [
+        Path(sys.executable).resolve().parent / binary,
+        stems_venv_dir() / "bin" / binary,
+        Path.cwd() / ".venv" / "bin" / binary,
+        Path(__file__).resolve().parents[2] / ".venv" / "bin" / binary,
+    ]
+    for candidate in candidates:
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
 
     return shutil.which(binary)
 

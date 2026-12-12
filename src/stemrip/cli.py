@@ -6,8 +6,8 @@ from pathlib import Path
 
 from . import __version__
 from .audio import download_mp3
-from .stems import check_demucs, separate_stems
-from .utils import check_download_dependencies
+from .stems import check_demucs, install_stems_runtime, separate_stems
+from .utils import check_download_dependencies, sanitize_youtube_url
 from .video import download_mp4
 
 
@@ -45,12 +45,18 @@ def build_parser(default_mp4: bool = False) -> argparse.ArgumentParser:
     playlist_group.add_argument(
         "--yes-playlist",
         action="store_true",
-        help="Download the entire playlist if the URL contains a playlist ID.",
+        help="Download the entire playlist when a URL includes both a video and playlist ID.",
     )
     playlist_group.add_argument(
         "--no-playlist",
         action="store_true",
-        help="Download only the specific video if the URL contains both video and playlist IDs.",
+        help="Download only the single video when a URL includes a playlist ID (default).",
+    )
+    parser.add_argument(
+        "--sanitize-url",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Strip &list= / &index= / &start_radio= from video URLs (default: on; pass --no-sanitize-url to keep them).",
     )
 
     video_group = parser.add_argument_group("video options")
@@ -121,6 +127,31 @@ def build_parser(default_mp4: bool = False) -> argparse.ArgumentParser:
         default="auto",
         help="Compute device for Demucs (default: auto, uses Apple Silicon MPS when available).",
     )
+    stem_group.add_argument(
+        "--install-stems",
+        action="store_true",
+        help="Install Demucs + PyTorch into ~/.local/share/stemrip/stems-venv (recommended after Homebrew install).",
+    )
+
+    ui_group = parser.add_argument_group("web ui")
+    ui_group.add_argument(
+        "--ui",
+        "--web",
+        dest="ui",
+        action="store_true",
+        help="Launch the local black studio Web UI in your browser.",
+    )
+    ui_group.add_argument(
+        "--port",
+        type=int,
+        default=8765,
+        help="Port for the local Web UI server (default: 8765).",
+    )
+    ui_group.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="Start the Web UI server without automatically opening a browser tab.",
+    )
 
     return parser
 
@@ -128,6 +159,16 @@ def build_parser(default_mp4: bool = False) -> argparse.ArgumentParser:
 def run_cli(argv: list[str] | None = None, *, default_mp4: bool = False) -> None:
     parser = build_parser(default_mp4=default_mp4)
     args = parser.parse_args(argv)
+
+    if args.install_stems:
+        install_stems_runtime()
+        return
+
+    if args.ui:
+        from .web import serve_web_ui
+
+        serve_web_ui(port=args.port, open_browser=not args.no_browser)
+        return
 
     video_mode = args.mp4 or (args.quality is not None) or args.best_res
     two_stems = "vocals" if args.two_stems_vocal_inst else args.two_stems
@@ -139,11 +180,8 @@ def run_cli(argv: list[str] | None = None, *, default_mp4: bool = False) -> None
     custom_stems_dir = _resolve_dir(args.stems_dir, base_dir) if args.stems_dir else None
     local_stems_dir = custom_stems_dir or (output_dir / "stems")
 
-    playlist_mode = None
-    if args.yes_playlist:
-        playlist_mode = "yes"
-    elif args.no_playlist:
-        playlist_mode = "no"
+    playlist_mode = "yes" if args.yes_playlist else "no"
+    should_sanitize = args.sanitize_url and (playlist_mode != "yes")
 
     inputs = [u.strip() for u in args.urls if u.strip()]
 
@@ -225,9 +263,13 @@ def run_cli(argv: list[str] | None = None, *, default_mp4: bool = False) -> None
                 created_stem_dirs.append(result_dir)
             continue
 
+        target_url = sanitize_youtube_url(item) if should_sanitize else item
+        if target_url != item:
+            print(f"🧹 Sanitized URL (removed playlist params): {target_url}")
+
         if video_mode:
             if download_mp4(
-                item,
+                target_url,
                 output_dir=output_dir,
                 playlist_mode=playlist_mode,
                 max_height=args.quality,
@@ -236,7 +278,7 @@ def run_cli(argv: list[str] | None = None, *, default_mp4: bool = False) -> None
                 success_count += 1
             continue
 
-        downloaded_files = download_mp3(item, output_dir, playlist_mode=playlist_mode)
+        downloaded_files = download_mp3(target_url, output_dir, playlist_mode=playlist_mode)
         if downloaded_files is None:
             continue
 

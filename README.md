@@ -9,7 +9,7 @@
 [![Powered by yt-dlp + Demucs](https://img.shields.io/badge/Powered%20by-yt--dlp%20%2B%20Demucs-ff4b4b.svg)](https://github.com/facebookresearch/demucs)
 [![Agent Skills Ready](https://img.shields.io/badge/Agent%20Skills-Claude%20%7C%20Codex%20%7C%20ChatGPT%20%7C%20Cursor-7c3aed.svg)](#ai-agent-skills)
 
-[Features](#features) · [Installation](#installation) · [Quick Start](#quick-start) · [AI Agent Skills](#ai-agent-skills) · [Options](#cli-options-reference) · [Contributing](#contributing)
+[Features](#features) · [Installation](#installation) · [Quick Start](#quick-start) · [Studio Web UI](#studio-web-ui) · [AI Agent Skills](#ai-agent-skills) · [Options](#cli-options-reference) · [Contributing](#contributing)
 
 <br />
 
@@ -27,6 +27,7 @@
 | 🎤 **Instant Acapellas & Beats** | Use `--2-stems` (`vocals` + `instrumental`) or `--only vocals` / `--only instrumental` for fast mashups, transitions, and sample flips. |
 | 🥁 **4-Stem & 6-Stem AI Splits** | Powered by [Demucs](https://github.com/facebookresearch/demucs) (`htdemucs`, `htdemucs_ft`, `htdemucs_6s`) with automatic **Apple Silicon MPS** GPU acceleration. |
 | 🎬 **DJ Visuals & MP4s** | `--mp4` defaults to universally playable **H.264 + AAC** (QuickTime, macOS, iOS, Serato Video), with `--best-res` or `-q 2160` for **1440p / 4K**. |
+| 🖥️ **Black Studio Web UI (`--ui`)** | Launch a zero-dependency local web app (`stemrip --ui`): paste links, toggle flags, pick your save folder with a native Finder/OS dialog, watch live output, and audition stems right in the browser. |
 | 🤖 **Cross-Platform AI Skills** | Ships with modular [`skills/`](skills/) (open Agent Skills standard) + `--json` tool scripts ready for **Claude, ChatGPT, Codex, Antigravity, and Cursor**. |
 
 ---
@@ -48,9 +49,34 @@ sudo apt install ffmpeg
 
 ## Installation
 
-Install `stemrip` globally so you can run it from any directory.
+Install `stemrip` globally so you can run all CLI commands and the Studio Web UI (`stemrip --ui`) from any directory.
 
-### Using `uv` *(Recommended)*
+### Using Homebrew *(macOS & Linux)*
+
+Installs `stemrip` along with `python@3.12`, `ffmpeg`, and `yt-dlp` automatically via [`Formula/stemrip.rb`](Formula/stemrip.rb):
+
+```bash
+# 1. Tap this repo and install stemrip (CLI + Studio Web UI)
+brew tap ernestpascual/stemrip https://github.com/ernestpascual/stemrip
+brew install --HEAD ernestpascual/stemrip/stemrip
+
+# 2. (Optional) Enable AI stem separation (--stems / --2-stems / --only)
+#    Installs Demucs into ~/.local/share/stemrip/stems-venv so brew upgrades keep it intact
+stemrip --install-stems
+```
+
+**Run the Web UI via Homebrew:**
+
+```bash
+# Launch on demand (opens http://127.0.0.1:8765 in your browser; Ctrl+C to stop)
+stemrip --ui
+
+# Or run continuously in the background on login via Homebrew Services
+brew services start stemrip      # open http://127.0.0.1:8765 anytime
+brew services stop stemrip       # stop background server
+```
+
+### Using `uv` *(Recommended for Python / Cross-Platform)*
 
 ```bash
 # Audio (320k MP3) + Video (MP4)
@@ -139,16 +165,47 @@ stemrip -q 720 -o ~/Movies "https://www.youtube.com/watch?v=VIDEO_ID"
 
 ### 📂 4. Playlists & Interactive Mode
 
+By default, `stemrip` **downloads only the single song** and automatically **sanitizes video URLs** by stripping `&list=`, `&index=`, and `&start_radio=` (so links copied from a YouTube Mix or playlist won't pull 50 tracks). Pass `--yes-playlist` (or `--no-sanitize-url`) when you want to keep the list parameter:
+
 ```bash
 # Interactive mode (prompts for URL/file, MP3 vs MP4, and stem mode)
 stemrip
 
-# Download an entire playlist
+# Single track only (default — automatically strips &list= from song URLs)
+stemrip "https://www.youtube.com/watch?v=VIDEO_ID&list=PLAYLIST_ID"
+
+# Download an entire playlist explicitly (automatically preserves &list=)
 stemrip --yes-playlist "https://www.youtube.com/playlist?list=PLAYLIST_ID"
 
-# Download only the single track when a link includes a playlist ID
-stemrip --no-playlist "https://www.youtube.com/watch?v=VIDEO_ID&list=PLAYLIST_ID"
+# Keep &list= intact without stripping
+stemrip --no-sanitize-url "https://www.youtube.com/watch?v=VIDEO_ID&list=PLAYLIST_ID"
 ```
+
+---
+
+## Studio Web UI
+
+Prefer a visual interface over typing flags? Launch the built-in black + teal studio web app locally (bound strictly to `127.0.0.1` with zero extra dependencies):
+
+```bash
+# Launch the Web UI and open it in your browser
+stemrip --ui
+
+# Custom port or launch without auto-opening a browser tab
+stemrip --ui --port 9000 --no-browser
+
+# Or from a local repo clone without global install
+./download.py --ui
+```
+
+**How it works:**
+1. **Paste links** (one or multiple YouTube URLs — **Sanitize links (strip `&list=`)** is on by default and can be toggled on/off anytime if you need a playlist) or click **Browse local audio** to split a file already on your machine.
+2. **Choose your flags** visually — MP3 320 kbps vs. MP4 video, resolution, single song vs. entire playlist, 4-stem / 2-stem / single-stem (`--only vocals`, `--only instrumental`, etc.), Demucs model, WAV/MP3/FLAC format, and GPU/CPU device — with a live CLI command preview and optional **Run without global install** (`./download.py` / `./download-mp4.py`) toggle.
+3. Click **Ready — Choose Save Folder** to pick where to save (using a native **Browse…** Finder/OS dialog or quick presets like `./downloads`, `~/Music`, `~/Downloads`, `~/Desktop`).
+4. Watch **live streaming progress**, audition separated stems directly with built-in audio players, open the save folder, or save copies of individual files.
+
+> [!NOTE]
+> **Stopping the server:** The Web UI only runs while that terminal session is open. Pressing `Ctrl+C` stops both the local server and any active download/stem job immediately — nothing stays running in the background. Any tracks or stems that already finished remain saved in your chosen folder.
 
 ---
 
@@ -217,7 +274,8 @@ python3 skills/stemrip-audio/scripts/inspect_audio.py "downloads/Track/Track.mp3
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `-o, --output-dir` | `./downloads` | Target folder for saved files (relative to current directory) |
-| `--yes-playlist` / `--no-playlist` | auto | Force full playlist or single video when URL includes a playlist ID |
+| `--no-playlist` / `--yes-playlist` | `--no-playlist` | Defaults to single song only; pass `--yes-playlist` to download a full playlist |
+| `--sanitize-url` / `--no-sanitize-url` | `--sanitize-url` | Strip `&list=`, `&index=`, and `&start_radio=` from video URLs by default (auto-disabled with `--yes-playlist`) |
 | `--mp4` | `false` | Download MP4 video instead of extracting 320 kbps MP3 |
 | `-q, --quality HEIGHT` | best | Cap video resolution height (e.g. `720`, `1080`, `2160`). Implies `--mp4` |
 | `--best-res` | `false` | Prioritize max resolution (1440p/4K, AV1/VP9) over H.264. Implies `--mp4` |
@@ -229,6 +287,10 @@ python3 skills/stemrip-audio/scripts/inspect_audio.py "downloads/Track/Track.mp3
 | `--stems-format` | `wav` | Output stem format: `wav` (lossless), `mp3` (320 kbps), or `flac` |
 | `--stems-dir` | `<track>/stems` | Custom destination folder (defaults to `<track>/stems` for downloads, `<output-dir>/stems/<track>` for local files) |
 | `--stems-device` | `auto` | `auto` (Apple Silicon `mps`), `mps`, `cpu`, or `cuda` |
+| `--install-stems` | `false` | Install Demucs + PyTorch into `~/.local/share/stemrip/stems-venv` (for Homebrew / lightweight installs) |
+| `--ui, --web` | `false` | Launch the local black studio Web UI in your browser |
+| `--port PORT` | `8765` | Port for the local Web UI server |
+| `--no-browser` | `false` | Start the Web UI without automatically opening a browser tab |
 | `-V, --version` | — | Show CLI version |
 
 <details>
@@ -266,6 +328,27 @@ uv pip install --python .venv/bin/python -e ".[stems]"
 uv build
 uv publish
 ```
+
+<details>
+<summary><strong>Publishing a Tagged Homebrew Release (without <code>--HEAD</code>)</strong></summary>
+
+1. Tag and push a release on GitHub:
+   ```bash
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+2. Compute the release tarball's SHA-256 checksum:
+   ```bash
+   curl -sL https://github.com/ernestpascual/stemrip/archive/refs/tags/v0.1.0.tar.gz | shasum -a 256
+   ```
+3. Uncomment and fill in `url` and `sha256` in [`Formula/stemrip.rb`](Formula/stemrip.rb), then push to `main`. Users can then install stable releases with:
+   ```bash
+   brew tap ernestpascual/stemrip https://github.com/ernestpascual/stemrip
+   brew install stemrip
+   ```
+   *(Optional: copy `Formula/stemrip.rb` into a separate `github.com/ernestpascual/homebrew-tap` repo to enable the short one-liner `brew install ernestpascual/tap/stemrip`.)*
+
+</details>
 
 ---
 

@@ -10,7 +10,7 @@ from .utils import check_download_dependencies
 def download_mp4(
     url: str,
     output_dir: Path,
-    playlist_mode: str | None = None,
+    playlist_mode: str = "no",
     max_height: int | None = None,
     best_res: bool = False,
 ) -> bool:

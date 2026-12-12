@@ -138,7 +138,7 @@ def main() -> None:
     if not output_dir.is_absolute():
         output_dir = Path.cwd() / output_dir
 
-    playlist_mode = "yes" if args.yes_playlist else ("no" if args.no_playlist else None)
+    playlist_mode = "yes" if args.yes_playlist else "no"
 
     # Prefer yt-dlp directly when --json is requested so we get exact after_move file paths,
     # otherwise prefer the stemrip CLI if available.

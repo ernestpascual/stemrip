@@ -47,7 +47,8 @@ Verify the CLI works:
 
 ```text
 stemrip/
-├── src/stemrip/            # Core CLI package (cli.py, audio.py, video.py, stems.py, utils.py)
+├── src/stemrip/            # Core CLI package (cli.py, audio.py, video.py, stems.py, web.py, web_ui.py, utils.py)
+├── Formula/stemrip.rb      # Homebrew formula (CLI + Studio Web UI + brew services)
 ├── skills/                 # Cross-platform AI Agent Skills (SKILL.md + scripts/*.py)
 │   ├── stemrip-audio/
 │   ├── stemrip-stems/

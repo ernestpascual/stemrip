@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .utils import find_demucs
+from .utils import find_demucs, stems_venv_dir
 
 STEM_RENAMES = {
     "other": "melody",
@@ -53,15 +53,57 @@ def _find_demucs_output_dir(temp_root: Path, model: str, track_stem: str) -> Pat
     return None
 
 
+def install_stems_runtime() -> None:
+    """Install Demucs + compatible PyTorch into a persistent user venv (~/.local/share/stemrip/stems-venv)."""
+    venv_path = stems_venv_dir()
+    packages = ["demucs>=4.0.0", "soundfile>=0.12.0", "torch<2.9", "torchaudio<2.9"]
+
+    env = os.environ.copy()
+    ca_bundle = env.get("REQUESTS_CA_BUNDLE") or env.get("CURL_CA_BUNDLE")
+    if ca_bundle and Path(ca_bundle).is_file():
+        env["SSL_CERT_FILE"] = ca_bundle
+
+    print(f"🎛️  Setting up Demucs stem separation environment in:\n   {venv_path}\n")
+    venv_path.parent.mkdir(parents=True, exist_ok=True)
+
+    uv_bin = shutil.which("uv")
+    py312 = shutil.which("python3.12")
+
+    try:
+        if uv_bin:
+            subprocess.run([uv_bin, "venv", "--python", "3.12", str(venv_path)], check=True, env=env)
+            subprocess.run(
+                [uv_bin, "pip", "install", "--python", str(venv_path / "bin" / "python"), *packages],
+                check=True,
+                env=env,
+            )
+        else:
+            py_exec = py312 or sys.executable
+            if sys.version_info >= (3, 13) and not py312:
+                print("⚠️ Warning: Python 3.12 is recommended for PyTorch/Demucs compatibility.")
+            subprocess.run([py_exec, "-m", "venv", str(venv_path)], check=True, env=env)
+            subprocess.run(
+                [str(venv_path / "bin" / "pip"), "install", "--upgrade", "pip", *packages],
+                check=True,
+                env=env,
+            )
+    except subprocess.CalledProcessError as e:
+        print(f"\n❌ Failed to install stem separation dependencies (Exit code: {e.returncode})")
+        sys.exit(e.returncode)
+
+    print("\n✨ Demucs stem separation is ready! Try:")
+    print('   stemrip --stems "https://www.youtube.com/watch?v=VIDEO_ID"\n')
+
+
 def check_demucs() -> str:
     """Ensure Demucs is available when stem separation is requested."""
     demucs_bin = find_demucs()
     if not demucs_bin:
         print("\n❌ Error: 'demucs' is not installed (required for --stems).")
-        print("Install stemrip with the optional [stems] extra:")
-        print('  uv tool install --python 3.12 "stemrip[stems]"')
-        print("Or from a local checkout:")
-        print('  uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[stems]"\n')
+        print("Install it automatically with:")
+        print("  stemrip --install-stems")
+        print("Or with uv:")
+        print('  uv tool install --python 3.12 "stemrip[stems] @ git+https://github.com/ernestpascual/stemrip.git"\n')
         sys.exit(1)
     return demucs_bin
 
