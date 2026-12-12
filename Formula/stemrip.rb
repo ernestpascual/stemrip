@@ -2,8 +2,8 @@ class Stemrip < Formula
   desc "YouTube to 320 kbps MP3, MP4, and Demucs AI stem separator with local Web UI"
   homepage "https://github.com/ernestpascual/stemrip"
   # Uncomment and update url/sha256 after tagging a GitHub release (e.g. v0.1.0):
-  # url "https://github.com/ernestpascual/stemrip/archive/refs/tags/v0.1.0.tar.gz"
-  # sha256 "REPLACE_WITH_SHA256_FROM_SHASUM_A_256"
+  url "https://github.com/ernestpascual/stemrip/archive/refs/tags/v0.1.0.tar.gz"
+  sha256 "6bfe7a226478646f90174d26a71ad65496cc1690d982a1f45b3627146cbdb794"
   license "MIT"
   head "https://github.com/ernestpascual/stemrip.git", branch: "main"
 
