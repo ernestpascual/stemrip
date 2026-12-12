@@ -56,16 +56,17 @@ Install `stemrip` globally so you can run all CLI commands and the Studio Web UI
 Installs `stemrip` along with `python@3.12`, `ffmpeg`, and `yt-dlp` automatically via [`Formula/stemrip.rb`](Formula/stemrip.rb):
 
 ```bash
-# 1. Tap this repo and install stemrip (CLI + Studio Web UI)
+# 1. Tap this repo, trust the formula, and install stemrip (CLI + Studio Web UI)
 brew tap ernestpascual/stemrip https://github.com/ernestpascual/stemrip
-brew install --HEAD ernestpascual/stemrip/stemrip
+brew trust --formula ernestpascual/stemrip/stemrip
+brew install stemrip
 
 # 2. (Optional) Enable AI stem separation (--stems / --2-stems / --only)
 #    Installs Demucs into ~/.local/share/stemrip/stems-venv so brew upgrades keep it intact
 stemrip --install-stems
 ```
 
-**Run the Web UI via Homebrew:**
+**Run the Web UI or manage updates via Homebrew:**
 
 ```bash
 # Launch on demand (opens http://127.0.0.1:8765 in your browser; Ctrl+C to stop)
@@ -74,6 +75,10 @@ stemrip --ui
 # Or run continuously in the background on login via Homebrew Services
 brew services start stemrip      # open http://127.0.0.1:8765 anytime
 brew services stop stemrip       # stop background server
+
+# Upgrade / uninstall
+brew update && brew upgrade stemrip
+brew uninstall stemrip
 ```
 
 ### Using `uv` *(Recommended for Python / Cross-Platform)*
@@ -330,22 +335,18 @@ uv publish
 ```
 
 <details>
-<summary><strong>Publishing a Tagged Homebrew Release (without <code>--HEAD</code>)</strong></summary>
+<summary><strong>Updating the Homebrew Formula for Future Releases</strong></summary>
 
-1. Tag and push a release on GitHub:
+1. Bump the version in [`pyproject.toml`](pyproject.toml) and [`src/stemrip/__init__.py`](src/stemrip/__init__.py), then tag and push:
    ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag v0.2.0
+   git push origin v0.2.0
    ```
-2. Compute the release tarball's SHA-256 checksum:
+2. Compute the new release tarball's SHA-256 checksum:
    ```bash
-   curl -sL https://github.com/ernestpascual/stemrip/archive/refs/tags/v0.1.0.tar.gz | shasum -a 256
+   curl -sL https://github.com/ernestpascual/stemrip/archive/refs/tags/v0.2.0.tar.gz | shasum -a 256
    ```
-3. Uncomment and fill in `url` and `sha256` in [`Formula/stemrip.rb`](Formula/stemrip.rb), then push to `main`. Users can then install stable releases with:
-   ```bash
-   brew tap ernestpascual/stemrip https://github.com/ernestpascual/stemrip
-   brew install stemrip
-   ```
+3. Update `url` and `sha256` in [`Formula/stemrip.rb`](Formula/stemrip.rb) and push to `main`. Users can then upgrade with `brew update && brew upgrade stemrip`.
    *(Optional: copy `Formula/stemrip.rb` into a separate `github.com/ernestpascual/homebrew-tap` repo to enable the short one-liner `brew install ernestpascual/tap/stemrip`.)*
 
 </details>
